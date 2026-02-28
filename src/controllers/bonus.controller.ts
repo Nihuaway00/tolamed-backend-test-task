@@ -23,9 +23,17 @@ export async function spendUserBonus(
       throw createAppError('amount must be a positive integer', 400);
     }
 
-    await spendBonus(req.params.id, amount);
+    const headerRequestId = req.header('Idempotency-Key') ?? req.header('idempotency-key');
+    const bodyRequestId = req.body?.requestId;
+    const requestId = (headerRequestId || bodyRequestId)?.toString();
 
-    res.json({ success: true });
+    if (!requestId || requestId.trim().length === 0) {
+      throw createAppError('requestId is required', 400);
+    }
+
+    const result = await spendBonus(req.params.id, amount, requestId);
+
+    res.json({ success: true, duplicated: result.duplicated });
   } catch (error) {
     next(error);
   }
@@ -37,9 +45,20 @@ export async function enqueueExpireAccrualsJob(
   next: NextFunction,
 ): Promise<void> {
   try {
-    await bonusQueue.add('expireAccruals', {
-      createdAt: new Date().toISOString(),
-    });
+    await bonusQueue.add(
+      'expireAccruals',
+      {
+        createdAt: new Date().toISOString(),
+      },
+      {
+        jobId: 'expire-accruals',
+        attempts: 3,
+        backoff: {
+          type: 'fixed',
+          delay: 1000,
+        },
+      },
+    );
 
     res.json({ queued: true });
   } catch (error) {
