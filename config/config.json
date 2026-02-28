@@ -1,0 +1,15 @@
+{
+  "development": {
+    "url": "postgres://app:app@postgres:5432/appdb",
+    "dialect": "postgres"
+  },
+  "test": {
+    "url": "postgres://app:app@postgres:5432/appdb",
+    "dialect": "postgres"
+  },
+  "production": {
+    "url": "postgres://app:app@postgres:5432/appdb",
+    "dialect": "postgres"
+  }
+}
+
