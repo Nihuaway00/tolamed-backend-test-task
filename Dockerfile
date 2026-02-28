@@ -8,6 +8,7 @@ RUN npm install
 COPY tsconfig.json ./
 COPY src ./src
 COPY migrations ./migrations
+COPY tests ./tests
 
 EXPOSE 3000
 
